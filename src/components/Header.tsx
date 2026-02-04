@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/submit", label: "Submit Article" },
 ];
 
 export function Header() {

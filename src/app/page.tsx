@@ -27,13 +27,6 @@ export default async function Home() {
                   The Aperture is a community-driven news platform. Discover insightful articles or share your own perspective with the world.
                 </p>
               </div>
-              <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                <Button asChild size="lg" variant="secondary" className="bg-accent text-accent-foreground hover:bg-accent/90">
-                  <Link href="/submit">
-                    Write an Article
-                  </Link>
-                </Button>
-              </div>
             </div>
             {articles[0] && (
                 <Link href={`/articles/${articles[0].slug}`} className="group block overflow-hidden rounded-xl">
@@ -68,11 +61,13 @@ export default async function Home() {
             <div className="mt-12 text-center text-muted-foreground border-2 border-dashed border-border rounded-lg p-12">
               <h3 className="text-xl font-semibold text-foreground">No articles yet</h3>
               <p className="mt-2">No articles found. Check back later or be the first to submit one!</p>
-              <Button asChild className="mt-4">
-                <Link href="/submit">Submit an Article</Link>
-              </Button>
             </div>
           )}
+          <div className="w-full flex justify-center mt-12">
+            <Button asChild size="lg">
+              <Link href="/submit">Submit an Article</Link>
+            </Button>
+          </div>
         </div>
       </section>
     </main>
