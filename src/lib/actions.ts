@@ -78,32 +78,35 @@ export async function submitArticle(prevState: State, formData: FormData): Promi
       },
     });
 
-    // Get the response text to analyze it.
     const responseText = await response.text();
 
-    // First, check for a network/server error.
-    if (!response.ok) {
-      console.error("Submission failed with HTTP status:", response.status, responseText);
-      return {
-        message: `Submission failed due to a network error (status: ${response.status}). Please ensure the SUBMIT_URL is correct and the script is deployed.`,
-      };
-    }
-
-    // Now, parse the text and check for an error reported by the script itself.
-    const scriptResponse = JSON.parse(responseText);
-    if (scriptResponse.result !== "success") {
-      console.error("Google Apps Script Error:", scriptResponse.message);
-      return {
-        message: `Submission failed. The error from Google Sheets was: "${scriptResponse.message || 'Unknown error'}"`,
-      };
+    // Even if the network request is "ok", the script could have returned an error page.
+    // A legitimate success from our script will have a JSON body.
+    // A Google error page will be HTML.
+    try {
+      const scriptResponse = JSON.parse(responseText);
+      if (scriptResponse.result !== "success") {
+        console.error("Google Apps Script Error:", scriptResponse.message);
+        return {
+          message: `Submission failed. The error from Google Sheets was: "${scriptResponse.message || 'Unknown error'}"`,
+        };
+      }
+    } catch (error) {
+      if (responseText.toLowerCase().includes("<!doctype html")) {
+        console.error("Received HTML instead of JSON. This likely means the Google Apps Script is not deployed correctly or is returning an error page.");
+        return { message: "Submission failed: Received an HTML error page from the server. Please check your Google Apps Script deployment. Ensure it is deployed as a Web App and that 'Who has access' is set to 'Anyone'." };
+      }
+      // The response was not JSON and not HTML, something else is wrong.
+      console.error("Failed to parse server response as JSON:", responseText);
+      return { message: "Submission failed: The server returned an unexpected response." };
     }
 
   } catch (error) {
-    console.error("Error submitting article:", error);
+    console.error("Error submitting article (network level):", error);
     if (error instanceof Error) {
-        return { message: `An unexpected error occurred: ${error.message}` };
+        return { message: `An unexpected network error occurred: ${error.message}` };
     }
-    return { message: "An unexpected error occurred. Please try again." };
+    return { message: "An unexpected network error occurred. Please try again." };
   }
   
   revalidatePath("/");
