@@ -17,13 +17,21 @@ const baseNavLinks = [
   { href: "/", label: "Home" },
 ];
 
+const otherNavLinks = [
+    { href: "/about", label: "About Us" },
+    { href: "/contact", label: "Contact Us" },
+]
+
 export function Header({ categories = [] }: { categories?: string[] }) {
+  const categoryLinks = categories.map(category => ({
+    href: `/categories/${slugify(category)}`,
+    label: category,
+  }));
+  
   const navLinks = [
     ...baseNavLinks,
-    ...categories.map(category => ({
-      href: `/categories/${slugify(category)}`,
-      label: category,
-    }))
+    ...categoryLinks,
+    ...otherNavLinks
   ];
 
   return (
