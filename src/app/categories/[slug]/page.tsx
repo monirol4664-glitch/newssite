@@ -5,10 +5,13 @@ import { ArticleCard } from "@/components/ArticleCard";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { Pagination } from "@/components/Pagination";
 
+const ARTICLES_PER_PAGE = 10;
 
 type Props = {
   params: { slug: string };
+  searchParams?: { page?: string };
 };
 
 export async function generateMetadata({ params }: Props) {
@@ -42,7 +45,7 @@ export async function generateStaticParams() {
   }
 }
 
-export default async function CategoryPage({ params }: Props) {
+export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = params;
   const articlesData = await fetchArticles();
   
@@ -52,12 +55,19 @@ export default async function CategoryPage({ params }: Props) {
     notFound();
   }
   
-  const articles: ArticleWithSlug[] = articlesData
+  const filteredArticles: ArticleWithSlug[] = articlesData
     .filter(article => slugify(article.Category) === slug)
     .map((article) => ({
       ...article,
       slug: slugify(article.Title),
     })).reverse(); // Show newest first
+
+  // Pagination logic
+  const currentPage = Number(searchParams?.page) || 1;
+  const totalPages = Math.ceil(filteredArticles.length / ARTICLES_PER_PAGE);
+  const offset = (currentPage - 1) * ARTICLES_PER_PAGE;
+  const currentArticles = filteredArticles.slice(offset, offset + ARTICLES_PER_PAGE);
+
 
   return (
     <main className="flex-1 py-12 md:py-24 lg:py-32">
@@ -70,12 +80,15 @@ export default async function CategoryPage({ params }: Props) {
             Exploring stories from our community in the &quot;{categoryName}&quot; category.
           </p>
         </div>
-        {articles.length > 0 ? (
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {articles.map((article) => (
-              <ArticleCard key={article.slug} article={article} />
-            ))}
-          </div>
+        {filteredArticles.length > 0 ? (
+          <>
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {currentArticles.map((article) => (
+                <ArticleCard key={article.slug} article={article} />
+              ))}
+            </div>
+            <Pagination currentPage={currentPage} totalPages={totalPages} basePath={`/categories/${slug}`} />
+          </>
         ) : (
           <div className="text-center text-muted-foreground border-2 border-dashed border-border rounded-lg p-12">
             <h3 className="text-xl font-semibold text-foreground">No articles in this category yet</h3>

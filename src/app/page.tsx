@@ -4,14 +4,22 @@ import type { ArticleWithSlug } from "@/lib/types";
 import { ArticleCard } from "@/components/ArticleCard";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import Image from "next/image";
+import { Pagination } from "@/components/Pagination";
 
-export default async function Home() {
+const ARTICLES_PER_PAGE = 10;
+
+export default async function Home({ searchParams }: { searchParams?: { page?: string } }) {
   const articlesData = await fetchArticles();
   const articles: ArticleWithSlug[] = articlesData.map((article) => ({
     ...article,
     slug: slugify(article.Title),
   })).reverse(); // Show newest articles first
+
+  // Pagination logic
+  const currentPage = Number(searchParams?.page) || 1;
+  const totalPages = Math.ceil(articles.length / ARTICLES_PER_PAGE);
+  const offset = (currentPage - 1) * ARTICLES_PER_PAGE;
+  const currentArticles = articles.slice(offset, offset + ARTICLES_PER_PAGE);
 
   return (
     <main className="flex-1">
@@ -52,11 +60,14 @@ export default async function Home() {
             </p>
           </div>
           {articles.length > 0 ? (
-            <div className="grid gap-8 pt-12 sm:grid-cols-2 lg:grid-cols-3">
-              {articles.map((article) => (
-                <ArticleCard key={article.slug} article={article} />
-              ))}
-            </div>
+            <>
+              <div className="grid gap-8 pt-12 sm:grid-cols-2 lg:grid-cols-3">
+                {currentArticles.map((article) => (
+                  <ArticleCard key={article.slug} article={article} />
+                ))}
+              </div>
+              <Pagination currentPage={currentPage} totalPages={totalPages} basePath="/" />
+            </>
           ) : (
             <div className="mt-12 text-center text-muted-foreground border-2 border-dashed border-border rounded-lg p-12">
               <h3 className="text-xl font-semibold text-foreground">No articles yet</h3>
