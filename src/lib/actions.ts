@@ -65,7 +65,7 @@ export async function submitArticle(prevState: State, formData: FormData): Promi
   if (!submitUrl) {
     console.error("SUBMIT_URL environment variable is not set.");
     return {
-      message: "Server configuration error: Unable to submit article.",
+      message: "Server configuration error: The submission URL is not configured. Please check your environment variables.",
     };
   }
 
@@ -77,20 +77,33 @@ export async function submitArticle(prevState: State, formData: FormData): Promi
         "Content-Type": "application/json",
       },
     });
-    
-    if (response.ok || response.status === 302) {
-       // All good
-    } else {
-      const errorBody = await response.text();
-      console.error("Submission failed response:", errorBody);
-      throw new Error(`Submission failed with status: ${response.status}`);
+
+    // Get the response text to analyze it.
+    const responseText = await response.text();
+
+    // First, check for a network/server error.
+    if (!response.ok) {
+      console.error("Submission failed with HTTP status:", response.status, responseText);
+      return {
+        message: `Submission failed due to a network error (status: ${response.status}). Please ensure the SUBMIT_URL is correct and the script is deployed.`,
+      };
+    }
+
+    // Now, parse the text and check for an error reported by the script itself.
+    const scriptResponse = JSON.parse(responseText);
+    if (scriptResponse.result !== "success") {
+      console.error("Google Apps Script Error:", scriptResponse.message);
+      return {
+        message: `Submission failed. The error from Google Sheets was: "${scriptResponse.message || 'Unknown error'}"`,
+      };
     }
 
   } catch (error) {
     console.error("Error submitting article:", error);
-    return {
-      message: "An unexpected error occurred. Please try again later.",
-    };
+    if (error instanceof Error) {
+        return { message: `An unexpected error occurred: ${error.message}` };
+    }
+    return { message: "An unexpected error occurred. Please try again." };
   }
   
   revalidatePath("/");
