@@ -59,7 +59,7 @@ export function ArticleForm() {
       <CardHeader>
         <CardTitle>Article Details</CardTitle>
         <CardDescription>
-          Please provide all the necessary information for your article. All fields are required.
+          Please provide all the necessary information for your article. Image URL is optional.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -84,8 +84,8 @@ export function ArticleForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="imageUrl">Image URL</Label>
-            <Input id="imageUrl" name="imageUrl" type="url" placeholder="https://example.com/image.jpg" required />
+            <Label htmlFor="imageUrl">Image URL (Optional)</Label>
+            <Input id="imageUrl" name="imageUrl" type="url" placeholder="https://example.com/image.jpg" />
              {state.errors?.imageUrl && <p className="text-sm font-medium text-destructive">{state.errors.imageUrl[0]}</p>}
           </div>
 
