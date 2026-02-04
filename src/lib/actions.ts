@@ -79,8 +79,13 @@ export async function submitArticle(prevState: State, formData: FormData): Promi
 
     const responseText = await response.text();
 
+    // Check if the response was an HTML page (which indicates a script deployment error).
+    if (responseText.trim().toLowerCase().startsWith("<!doctype html")) {
+      console.error("Received HTML instead of JSON. This likely means the Google Apps Script is not deployed correctly or is returning an error page.");
+      return { message: "Submission failed: The server returned an HTML error page. Please check your Google Apps Script deployment. Ensure 'Who has access' is set to 'Anyone'." };
+    }
+
     // A legitimate success from our script will have a JSON body.
-    // A Google error page will be HTML, which causes a JSON parsing error.
     try {
       const scriptResponse = JSON.parse(responseText);
       if (scriptResponse.result !== "success") {
@@ -90,11 +95,6 @@ export async function submitArticle(prevState: State, formData: FormData): Promi
         };
       }
     } catch (error) {
-      // Check if the response was an HTML page.
-      if (responseText.trim().toLowerCase().startsWith("<!doctype html")) {
-        console.error("Received HTML instead of JSON. This likely means the Google Apps Script is not deployed correctly or is returning an error page.");
-        return { message: "Submission failed: Received an HTML error page from the server. Please check your Google Apps Script deployment. Ensure it is deployed as a Web App and that 'Who has access' is set to 'Anyone'." };
-      }
       // The response was not JSON and not HTML, so something else is wrong.
       console.error("Failed to parse server response as JSON:", responseText);
       return { message: "Submission failed: The server returned an unexpected response that could not be understood." };
@@ -137,10 +137,18 @@ export async function fetchArticles(): Promise<Article[]> {
         throw new Error("Fetched data is not in the expected format.");
     }
     
-    // Add basic validation for each article object
-    return articles.filter(article => 
-      article.Date && article.Title && article.Author && article.Category && article.Image_URL && article.Content
-    );
+    // Make data fetching more robust. Provide defaults for missing values.
+    return articles
+      .filter(article => article && article.Title) // Only require a title to be present
+      .map(article => ({
+        Title: article.Title,
+        Date: article.Date || new Date().toISOString().split('T')[0],
+        Author: article.Author || "Anonymous",
+        Category: article.Category || "General",
+        // If Image_URL is missing, provide a consistent placeholder based on the title.
+        Image_URL: article.Image_URL || `https://picsum.photos/seed/${slugify(article.Title)}/1200/800`,
+        Content: article.Content || "No content provided.",
+      }));
 
   } catch (error) {
     console.error("Error fetching articles:", error);
