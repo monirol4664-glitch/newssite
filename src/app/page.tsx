@@ -53,8 +53,8 @@ export default async function Home() {
           </div>
           {articles.length > 0 ? (
             <div className="grid gap-8 pt-12 sm:grid-cols-2 lg:grid-cols-3">
-              {articles.map((article, index) => (
-                <ArticleCard key={index} article={article} />
+              {articles.map((article) => (
+                <ArticleCard key={article.slug} article={article} />
               ))}
             </div>
           ) : (

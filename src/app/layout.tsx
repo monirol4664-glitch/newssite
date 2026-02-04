@@ -3,6 +3,8 @@ import './globals.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Toaster } from '@/components/ui/toaster';
+import { fetchArticles } from '@/lib/actions';
+import { Article } from '@/lib/types';
 
 export const metadata: Metadata = {
   title: {
@@ -12,11 +14,14 @@ export const metadata: Metadata = {
   description: 'A news webapp that allows users to write and read articles.',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const articles = await fetchArticles();
+  const categories = [...new Set(articles.map((article: Article) => article.Category))].sort();
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -36,7 +41,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased min-h-screen bg-background flex flex-col">
-        <Header />
+        <Header categories={categories} />
         <div className="flex-1">{children}</div>
         <Footer />
         <Toaster />
