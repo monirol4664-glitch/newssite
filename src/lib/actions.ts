@@ -1,3 +1,4 @@
+
 "use server";
 
 import { z } from "zod";
@@ -5,13 +6,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Article } from "./types";
 import { slugify } from "@/lib/utils";
+import { format } from "date-fns";
 
 const FormSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters."),
   author: z.string().min(3, "Author name must be at least 3 characters."),
   category: z.string().min(2, "Category must be at least 2 characters."),
-  imageUrl: z.string().url("Please enter a valid image URL.").or(z.literal("")).optional(),
-  content: z.string().min(1, "Content cannot be empty."),
+  imageUrl: z.string().url("Please enter a valid image URL.").or(z.literal("")),
+  content: z.string(),
 });
 
 export type State = {
@@ -48,7 +50,7 @@ export async function submitArticle(prevState: State, formData: FormData): Promi
     imageUrl = `https://picsum.photos/seed/${slugify(title)}/1200/800`;
   }
 
-  const date = new Date().toISOString();
+  const date = format(new Date(), "yyyy-MM-dd");
 
   const articleData = {
     Date: date,
