@@ -1,13 +1,13 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { submitArticle } from "@/lib/actions";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 
@@ -24,7 +24,7 @@ function SubmitButton() {
 }
 
 export function ArticleForm() {
-  const [state, dispatch] = useFormState(submitArticle, initialState);
+  const [state, dispatch] = useActionState(submitArticle, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 
