@@ -6,7 +6,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Article } from "./types";
 import { slugify } from "@/lib/utils";
-import { format } from "date-fns";
 
 const FormSchema = z.object({
   title: z.string(),
@@ -50,7 +49,7 @@ export async function submitArticle(prevState: State, formData: FormData): Promi
     imageUrl = `https://picsum.photos/seed/${slugify(title)}/1200/800`;
   }
 
-  const date = format(new Date(), "yyyy-MM-dd");
+  const date = new Date().toISOString();
 
   const articleDataAsArray = [
     date,
@@ -80,9 +79,8 @@ export async function submitArticle(prevState: State, formData: FormData): Promi
 
     const responseText = await response.text();
 
-    // Even if the network request is "ok", the script could have returned an error page.
     // A legitimate success from our script will have a JSON body.
-    // A Google error page will be HTML.
+    // A Google error page will be HTML, which causes a JSON parsing error.
     try {
       const scriptResponse = JSON.parse(responseText);
       if (scriptResponse.result !== "success") {
@@ -92,13 +90,14 @@ export async function submitArticle(prevState: State, formData: FormData): Promi
         };
       }
     } catch (error) {
-      if (responseText.toLowerCase().includes("<!doctype html")) {
+      // Check if the response was an HTML page.
+      if (responseText.trim().toLowerCase().startsWith("<!doctype html")) {
         console.error("Received HTML instead of JSON. This likely means the Google Apps Script is not deployed correctly or is returning an error page.");
         return { message: "Submission failed: Received an HTML error page from the server. Please check your Google Apps Script deployment. Ensure it is deployed as a Web App and that 'Who has access' is set to 'Anyone'." };
       }
-      // The response was not JSON and not HTML, something else is wrong.
+      // The response was not JSON and not HTML, so something else is wrong.
       console.error("Failed to parse server response as JSON:", responseText);
-      return { message: "Submission failed: The server returned an unexpected response." };
+      return { message: "Submission failed: The server returned an unexpected response that could not be understood." };
     }
 
   } catch (error) {
