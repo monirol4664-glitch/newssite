@@ -48,7 +48,7 @@ export async function submitArticle(prevState: State, formData: FormData): Promi
     imageUrl = `https://picsum.photos/seed/${slugify(title)}/1200/800`;
   }
 
-  const date = new Date().toISOString().split('T')[0];
+  const date = new Date().toISOString();
 
   const articleData = {
     Date: date,
