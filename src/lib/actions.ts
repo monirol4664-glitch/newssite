@@ -9,9 +9,9 @@ import { slugify } from "@/lib/utils";
 import { format } from "date-fns";
 
 const FormSchema = z.object({
-  title: z.string().min(3, "Title must be at least 3 characters."),
-  author: z.string().min(3, "Author name must be at least 3 characters."),
-  category: z.string().min(2, "Category must be at least 2 characters."),
+  title: z.string(),
+  author: z.string(),
+  category: z.string(),
   imageUrl: z.string().url("Please enter a valid image URL.").or(z.literal("")),
   content: z.string(),
 });
@@ -52,14 +52,14 @@ export async function submitArticle(prevState: State, formData: FormData): Promi
 
   const date = format(new Date(), "yyyy-MM-dd");
 
-  const articleData = {
-    Date: date,
-    Title: title,
-    Author: author,
-    Category: category,
-    Image_URL: imageUrl,
-    Content: content,
-  };
+  const articleDataAsArray = [
+    date,
+    title,
+    author,
+    category,
+    imageUrl,
+    content,
+  ];
 
   const submitUrl = process.env.SUBMIT_URL;
   if (!submitUrl) {
@@ -72,14 +72,12 @@ export async function submitArticle(prevState: State, formData: FormData): Promi
   try {
     const response = await fetch(submitUrl, {
       method: "POST",
-      body: JSON.stringify(articleData),
+      body: JSON.stringify(articleDataAsArray),
       headers: {
         "Content-Type": "application/json",
       },
     });
     
-    // App Scripts often redirect on success. We can't follow that in a fetch from a server action.
-    // Instead we check the response.
     if (response.ok || response.status === 302) {
        // All good
     } else {
