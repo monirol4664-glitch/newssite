@@ -6,7 +6,9 @@ import {
   Sheet,
   SheetContent,
   SheetTrigger,
-  SheetClose
+  SheetClose,
+  SheetTitle,
+  SheetDescription,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { slugify } from "@/lib/utils";
@@ -55,6 +57,8 @@ export function Header({ categories = [] }: { categories?: string[] }) {
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+              <SheetTitle className="sr-only">Menu</SheetTitle>
+              <SheetDescription className="sr-only">A list of navigation links for the site.</SheetDescription>
               <nav className="flex flex-col space-y-4 pt-6">
                 <Link href="/" className="flex items-center gap-2 mb-4">
                     <Newspaper className="h-6 w-6 text-primary" />
